@@ -29,6 +29,7 @@
     "@radix-ui/react-tooltip": "^1.4.1",
     "@react-pdf/renderer": "^4.9.2",
     "@tanstack/react-table": "^8.21.3",
+    "@vercel/analytics": "^2.0.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
     "framer-motion": "^14.14.0",
