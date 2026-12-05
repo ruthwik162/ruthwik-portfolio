@@ -238,10 +238,21 @@ export default function ProjectsSection() {
       }
     };
 
-    window.addEventListener("scroll", checkClosestCard, { passive: true });
+    // Throttle to one measurement per frame (scroll events can fire several times per frame)
+    let spyRaf = 0;
+    const onScroll = () => {
+      if (spyRaf) return;
+      spyRaf = requestAnimationFrame(() => {
+        spyRaf = 0;
+        checkClosestCard();
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       ctx.revert();
-      window.removeEventListener("scroll", checkClosestCard);
+      if (spyRaf) cancelAnimationFrame(spyRaf);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
@@ -275,7 +286,7 @@ export default function ProjectsSection() {
         renderer = new THREE.WebGLRenderer({
           canvas,
           alpha: true,
-          antialias: !isTouch,
+          antialias: !isTouch && (window.devicePixelRatio || 1) < 2,
           powerPreference: "high-performance",
         });
       } catch {
@@ -289,6 +300,10 @@ export default function ProjectsSection() {
 
       const geo = new THREE.PlaneGeometry(1, 1, 20, 24);
       const loader = new THREE.TextureLoader();
+
+      // Render only when something changed (saves GPU/battery) + adaptive pixel ratio
+      let dirty = true;
+      let curDpr = Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2);
 
       const cards = COMMISSIONS.map((item) => {
         const mat = new THREE.ShaderMaterial({
@@ -305,7 +320,7 @@ export default function ProjectsSection() {
             uScaleUv: { value: new THREE.Vector2(1, 1) },
             uMouse: { value: new THREE.Vector2(0, 0) },
           },
-          transparent: true,
+          transparent: false,
           depthWrite: false,
         });
         const mesh = new THREE.Mesh(geo, mat);
@@ -333,6 +348,9 @@ export default function ProjectsSection() {
           const nh = img?.naturalHeight || img?.height || 0;
           if (nw && nh) texAspect = nw / nh;
           tex = loaded;
+          // Upload to GPU now, not mid-scroll when the card first appears
+          renderer.initTexture(loaded);
+          dirty = true;
           mat.uniforms.uMap.value = loaded;
           mat.uniforms.uHasMap.value = 1;
           mat.needsUpdate = true;
@@ -353,8 +371,8 @@ export default function ProjectsSection() {
         const w = canvas.clientWidth || window.innerWidth;
         const h = canvas.clientHeight || window.innerHeight;
         if (!w || !h) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2);
-        renderer.setPixelRatio(dpr);
+        renderer.setPixelRatio(curDpr);
+        dirty = true;
         renderer.setSize(w, h, false);
         camera.left = -w / 2;
         camera.right = w / 2;
@@ -365,27 +383,80 @@ export default function ProjectsSection() {
       resize();
       const ro = new ResizeObserver(resize);
       ro.observe(canvas);
+      ro.observe(root);
 
       let prevScrollY = window.scrollY;
       let smoothVel = 0;
+      let lastT = performance.now();
+      let lastForce = lastT;
+      let frameEma = 16.7;
+      let sampleCount = 0;
 
       const tick = () => {
         if (disposed) return;
 
+        // Frame-rate independent timing so 60Hz / 90Hz / 120Hz screens all feel the same
+        const now = performance.now();
+        const rawDt = now - lastT;
+        lastT = now;
+        const dt = Math.min(rawDt, 50) / 1000;
+        if (dt <= 0) return;
+        const k12 = 1 - Math.pow(1 - 0.12, dt * 60);
+        const k14 = 1 - Math.pow(1 - 0.14, dt * 60);
+
         const nowY = window.scrollY;
         const rawDelta = nowY - prevScrollY;
+        const scrollChanged = rawDelta !== 0;
         prevScrollY = nowY;
-        const targetVel = Math.max(-1.0, Math.min(1.0, rawDelta / 38));
-        smoothVel += (targetVel - smoothVel) * 0.14;
+        const perFrameDelta = rawDelta / (dt * 60);
+        const targetVel = Math.max(-1.0, Math.min(1.0, perFrameDelta / 38));
+        smoothVel += (targetVel - smoothVel) * k14;
 
+        if (document.hidden) return;
         if (!isNearViewport && Math.abs(smoothVel) < 0.001) return;
+
+        // Skip rendering entirely when nothing is moving
+        const hIdx = hoveredRef.current;
+        // On touch: fall back to the scroll-centred card when nothing is hovered/focused
+        const focusIdx = hIdx ?? (isTouch ? scrollActiveRef.current : null);
+        let animating = scrollChanged || Math.abs(smoothVel) > 0.0005;
+        for (let i = 0; i < cards.length; i++) {
+          const wantH = focusIdx === i ? 1 : 0;
+          const wantD = focusIdx !== null && focusIdx !== i ? 1 : 0;
+          const p = pointerRefs.current[i];
+          if (
+            Math.abs(wantH - cards[i].hoverVal) > 0.001 ||
+            Math.abs(wantD - cards[i].dimVal) > 0.001 ||
+            Math.abs(p.tx - p.x) > 0.001 ||
+            Math.abs(p.ty - p.y) > 0.001
+          ) {
+            animating = true;
+            break;
+          }
+        }
+        // Safety refresh twice a second in case layout shifted without a scroll
+        if (now - lastForce > 500) {
+          dirty = true;
+          lastForce = now;
+        }
+        if (!animating && !dirty) return;
+        dirty = false;
+
+        // Adaptive quality: if frames run slow, lower the pixel ratio step by step (never below 1)
+        if (rawDt < 100) {
+          frameEma += (rawDt - frameEma) * 0.08;
+          sampleCount++;
+          if (sampleCount > 45 && frameEma > 24 && curDpr > 1) {
+            curDpr = Math.max(1, curDpr - 0.25);
+            resize();
+            sampleCount = 0;
+            frameEma = 16.7;
+          }
+        }
 
         const cr = canvas.getBoundingClientRect();
         const ch = cr.height || window.innerHeight;
         const cw = cr.width || window.innerWidth;
-        const hIdx = hoveredRef.current;
-        // On touch: fall back to the scroll-centred card when nothing is hovered/focused
-        const focusIdx = hIdx ?? (isTouch ? scrollActiveRef.current : null);
 
         cards.forEach((card, idx) => {
           const slot = slotRefs.current[idx];
@@ -400,12 +471,12 @@ export default function ProjectsSection() {
 
           const wantHover = focusIdx === idx ? 1 : 0;
           const wantDim = focusIdx !== null && focusIdx !== idx ? 1 : 0;
-          card.hoverVal += (wantHover - card.hoverVal) * 0.12;
-          card.dimVal += (wantDim - card.dimVal) * 0.12;
+          card.hoverVal += (wantHover - card.hoverVal) * k12;
+          card.dimVal += (wantDim - card.dimVal) * k12;
 
           const ptr = pointerRefs.current[idx];
-          ptr.x += (ptr.tx - ptr.x) * 0.12;
-          ptr.y += (ptr.ty - ptr.y) * 0.12;
+          ptr.x += (ptr.tx - ptr.x) * k12;
+          ptr.y += (ptr.ty - ptr.y) * k12;
 
           const slotAspect = r.width / r.height;
           const texAspect = card.getAspect();

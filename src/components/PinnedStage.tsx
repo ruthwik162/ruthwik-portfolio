@@ -2,15 +2,20 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { gsap, MASK_EASE, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, MASK_EASE, PRIME, prefersReducedMotion } from "@/lib/gsap";
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   PINNED THREE.JS BACKDROP:
-   1. Sensible aspect-true Swiss SVG Vector Icons rendered via Three.js shaders
-      in outer architectural margins (Figma Bezier Pen, Precision Navigation Arrow,
-      Compass Reticle, Code Brackets </>, Sanctuary Crown Halo, & Hairline Rules).
-   2. Pinned Hero portrait quad transforming seamlessly into a frosted blurred
-      monochrome silhouette as page content scrolls over it.
+   PINNED THREE.JS BACKDROP
+
+   Motion sequence (one idea per phase, nothing competes):
+   1. ENTRANCE  — each vector icon draws on once with PRIME, staggered, with a
+                  crimson pen tip riding the draw head.
+   2. IDLE      — one slow sheen per path. Nothing else moves.
+   3. CURSOR    — strokes ink -> crimson near the pointer.
+   4. SCROLL    — the four corner icons pen-lift (wipe out) in sequence while
+                  the hero blurs; they redraw when scrolling back up. The
+                  compass turns exactly 90deg (4-fold symmetric, so it lands
+                  on itself). Waves and rails persist as the page frame.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 interface SvgIconSpec {
@@ -83,7 +88,7 @@ const SVG_ICONS: SvgIconSpec[] = [
     speed: 0.11,
     phase: 0.62,
     parallax: -14,
-    rotateSpeed: 0.045,
+    rotateSpeed: 0.045, // truthy flag: compass turns 90deg with scroll
     crimson: true,
   },
   {
@@ -122,7 +127,7 @@ const SVG_ICONS: SvgIconSpec[] = [
   },
   {
     id: "upper-editorial-wave",
-    // Sweeping horizontal Swiss ribbon arc crossing the upper third with dual harmonic flow
+    // Sweeping horizontal Swiss ribbon arc crossing the upper third
     d: "M -4 26 C 24 22, 34 10, 50 13 C 68 16, 78 28, 104 20",
     anchorDesktop: [0.5, 0.5],
     anchorMobile: [0.5, 0.5],
@@ -157,24 +162,6 @@ const SVG_ICONS: SvgIconSpec[] = [
     fullViewport: true,
   },
   {
-    id: "swiss-infinity-trace",
-    // Architectural figure-eight vector spline linking Left design icons <-> Right code icons
-    d: "M 14 42 C 28 24, 42 56, 50 50 C 58 44, 72 76, 86 58 C 94 46, 78 28, 50 50 C 22 72, 6 54, 14 42",
-    anchorDesktop: [0.5, 0.5],
-    anchorMobile: [0.5, 0.5],
-    sizeDesktop: 1,
-    sizeMobile: 1,
-    strokeWidth: 0.9,
-    baseAlpha: 0.036,
-    pulseAlpha: 0.30,
-    speed: 0.048,
-    phase: 0.38,
-    parallax: 6,
-    rotateSpeed: 0.0,
-    crimson: true,
-    fullViewport: true,
-  },
-  {
     id: "swiss-grid-rails",
     // Crisp architectural margin construction rails with subtle midpoint ticks
     d: "M 24 6 L 24 94 M 76 6 L 76 94 M 22.8 50 L 25.2 50 M 74.8 50 L 77.2 50",
@@ -192,6 +179,14 @@ const SVG_ICONS: SvgIconSpec[] = [
     crimson: false,
     fullViewport: true,
   },
+];
+
+/** Icons that pen-lift (wipe out) as the hero blurs; the rest persist as the page frame */
+const WIPE_IDS = [
+  "figma-pen-vector",
+  "kinetic-arrow-frame",
+  "swiss-compass-reticle",
+  "code-brackets-icon",
 ];
 
 interface PathPt {
@@ -274,8 +269,8 @@ function sampleSvgSubpaths(d: string, vb = 100, stepsPerSeg = 34): { pts: PathPt
   }
   flush();
 
-  // Compute unified sequential normalized progress across all subpaths in this icon
-  // so multi-stroke SVG icons draw stroke-by-stroke like authentic SVG pen traces!
+  // Unified sequential normalized progress across all subpaths in this icon
+  // so multi-stroke SVG icons draw stroke-by-stroke like authentic SVG pen traces
   const lengths = subpaths.map((pts) => {
     let l = 0;
     for (let i = 1; i < pts.length; i++) {
@@ -372,6 +367,7 @@ const SVG_ICON_VERT = /* glsl */ `
 
   varying float vSide;
   varying float vProgress;
+  varying vec2 vPx;
 
   void main() {
     vSide = aSide;
@@ -403,6 +399,7 @@ const SVG_ICON_VERT = /* glsl */ `
 
     float halfPx = (uWidth * 0.5) + 0.6;
     vec2 finalPx = screenPx + normal * aSide * halfPx;
+    vPx = finalPx;
 
     gl_Position = projectionMatrix * modelViewMatrix * vec4(finalPx, 0.0, 1.0);
   }
@@ -410,6 +407,7 @@ const SVG_ICON_VERT = /* glsl */ `
 
 const SVG_ICON_FRAG = /* glsl */ `
   uniform float uDraw;
+  uniform float uErase;
   uniform float uTime;
   uniform float uBaseAlpha;
   uniform float uPulseAlpha;
@@ -418,32 +416,51 @@ const SVG_ICON_FRAG = /* glsl */ `
   uniform float uCrimson;
   uniform float uScrollBoost;
   uniform float uReduced;
+  uniform vec2 uMouse;
+  uniform vec2 uResolution;
 
   varying float vSide;
   varying float vProgress;
+  varying vec2 vPx;
 
   void main() {
-    float drawn = 1.0 - smoothstep(max(0.0, uDraw - 0.05), uDraw + 0.001, vProgress);
-    if (drawn <= 0.001) discard;
+    const float TAIL = 0.05;
+
+    // visible window [uErase, uDraw] with soft edges on both ends
+    float headPos = uDraw * (1.0 + TAIL);
+    float tailPos = uErase * (1.0 + TAIL);
+    float vis = (1.0 - smoothstep(headPos - TAIL, headPos, vProgress))
+              * smoothstep(tailPos - TAIL, tailPos, vProgress);
+    if (vis <= 0.002) discard;
 
     float edge = 1.0 - smoothstep(0.32, 1.0, abs(vSide));
 
-    // Kinetic drawing pulse + subtle harmonic tail tracing SVG paths cleanly
-    float head = fract((uTime * uSpeed * (1.0 - uReduced)) + uPhase);
-    float dist = min(abs(vProgress - head), 1.0 - abs(vProgress - head));
-    float headB = fract(head + 0.5);
-    float distB = min(abs(vProgress - headB), 1.0 - abs(vProgress - headB));
-    float pulse = (exp(-pow(dist / 0.085, 2.0)) + exp(-pow(distB / 0.06, 2.0)) * 0.45) * (1.0 - uReduced * 0.85);
+    // pen tip: crimson spark riding the draw head, only while drawing
+    float live = smoothstep(0.0, 0.03, uDraw) * (1.0 - smoothstep(0.96, 1.0, uDraw));
+    float tip = exp(-pow((vProgress - (headPos - TAIL * 0.6)) / 0.022, 2.0)) * live;
 
-    float baseVis = uBaseAlpha * mix(0.65, 1.35, uScrollBoost);
-    float pulseVis = pulse * uPulseAlpha * mix(0.6, 1.3, uScrollBoost);
-    float totalAlpha = (baseVis + pulseVis) * edge * drawn;
+    // idle: a single slow sheen, only once fully drawn
+    float settled = smoothstep(0.98, 1.0, uDraw)
+                  * (1.0 - smoothstep(0.0, 0.05, uErase))
+                  * (1.0 - uReduced);
+    float head = fract(uTime * uSpeed * 0.5 + uPhase);
+    float d = abs(vProgress - head);
+    d = min(d, 1.0 - d);
+    float sheen = exp(-pow(d / 0.07, 2.0)) * settled;
+
+    // cursor proximity: strokes ink -> crimson near the pointer
+    vec2 mousePx = (uMouse * 0.5 + 0.5) * uResolution;
+    float hover = (1.0 - smoothstep(0.0, 220.0, distance(vPx, mousePx))) * settled;
+
+    float glow = clamp(sheen * 0.55 + hover, 0.0, 1.0);
+    float baseVis = uBaseAlpha * mix(0.7, 1.3, uScrollBoost);
+    float alpha = (baseVis + glow * uPulseAlpha + tip * 0.9) * edge * vis;
 
     vec3 ink = vec3(0.05, 0.05, 0.06);
     vec3 crimson = vec3(0.851, 0.149, 0.149); // #d92626
-    vec3 col = mix(ink, crimson, pulse * uCrimson * 0.92);
+    vec3 col = mix(ink, crimson, clamp(tip + glow * uCrimson, 0.0, 1.0));
 
-    gl_FragColor = vec4(col, totalAlpha);
+    gl_FragColor = vec4(col, alpha);
   }
 `;
 
@@ -596,6 +613,7 @@ export default function PinnedStage() {
           uScroll: { value: 0 },
           uMouse: { value: new THREE.Vector2(0, 0) },
           uDraw: { value: reduced ? 1 : 0 },
+          uErase: { value: 0 },
           uTime: { value: 0 },
           uBaseAlpha: { value: spec.baseAlpha },
           uPulseAlpha: { value: spec.pulseAlpha },
@@ -669,9 +687,9 @@ export default function PinnedStage() {
       iconEntries.forEach((entry, idx) => {
         gsap.to(iconDrawState[entry.spec.id], {
           val: 1,
-          duration: 1.35,
-          delay: idx * 0.12,
-          ease: "expo.out",
+          duration: entry.spec.fullViewport ? 2.4 : 1.6,
+          delay: 0.15 + idx * 0.14,
+          ease: PRIME,
         });
       });
     };
@@ -792,6 +810,7 @@ export default function PinnedStage() {
     let prevTs = performance.now();
     let prevScrollY = window.scrollY;
     let smoothVel = 0;
+    const wipeEase = gsap.parseEase(PRIME);
     let rafId = 0;
 
     const renderLoop = (now: number) => {
@@ -854,7 +873,11 @@ export default function PinnedStage() {
         lu.uScroll.value = totalPageScroll;
         lu.uScrollBoost.value = easeProg;
         lu.uDraw.value = iconDrawState[entry.spec.id].val;
-        lu.uAngle.value = reduced ? 0 : virtualTime * entry.spec.rotateSpeed;
+        lu.uAngle.value =
+          !reduced && entry.spec.rotateSpeed ? easeProg * Math.PI * 0.5 : 0;
+        const w = WIPE_IDS.indexOf(entry.spec.id);
+        lu.uErase.value =
+          w < 0 ? 0 : wipeEase(Math.min(Math.max((curScrollRatio - w * 0.1) / 0.55, 0), 1));
         lu.uMouse.value.set(mouseX, mouseY);
       });
 
