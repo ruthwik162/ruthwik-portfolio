@@ -1,0 +1,730 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum LeadStage {
+  LEAD
+  CONTACTED
+  PROPOSAL_SENT
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum ClientStatus {
+  ACTIVE
+  PROSPECT
+  PAUSED
+  ARCHIVED
+}
+
+enum ProjectStage {
+  DISCOVERY
+  PROPOSAL
+  CONTRACT
+  KICKOFF
+  DESIGN
+  DEVELOPMENT
+  REVIEW
+  LAUNCH
+  MAINTENANCE
+}
+
+enum ProjectStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum BillingType {
+  FIXED
+  HOURLY
+  RETAINER
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  INVOICED
+}
+
+enum ScopeChangeStatus {
+  PROPOSED
+  APPROVED
+  INVOICED
+  REJECTED
+}
+
+enum TaskStatus {
+  BACKLOG
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum Recurrence {
+  NONE
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+}
+
+enum CalendarEventType {
+  MEETING
+  DEADLINE
+  MILESTONE
+  INVOICE_DUE
+  FOLLOW_UP
+  PERSONAL
+}
+
+enum InvoiceKind {
+  INVOICE
+  QUOTE
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  VIEWED
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  VOID
+}
+
+enum TaxMode {
+  NONE
+  CGST_SGST
+  IGST
+}
+
+enum PaymentMethod {
+  UPI
+  BANK_TRANSFER
+  CARD
+  CASH
+  RAZORPAY
+}
+
+enum TemplateKind {
+  PROPOSAL
+  CONTRACT
+  INVOICE_NOTE
+  EMAIL_REMINDER
+  CHECKLIST
+  TASK_SET
+}
+
+enum FileProvider {
+  DRIVE
+  FIGMA
+  GITHUB
+  NOTION
+  OTHER
+}
+
+enum EntityType {
+  CLIENT
+  PROJECT
+  TASK
+  INVOICE
+  PAYMENT
+  EXPENSE
+  MILESTONE
+  SYSTEM
+}
+
+model User {
+  id                  String        @id @default(cuid())
+  email               String        @unique
+  name                String
+  passwordHash        String
+  totpSecretEncrypted String?
+  totpEnabled         Boolean       @default(false)
+  recoveryCodesHash   String[]      @default([])
+  sessions            AuthSession[]
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+}
+
+model AuthSession {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jti        String    @unique
+  userAgent  String?
+  ipAddress  String?
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuthAttempt {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  attempts    Int       @default(0)
+  lockedUntil DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model BusinessProfile {
+  id                 String   @id @default(cuid())
+  businessName       String
+  ownerName          String
+  email              String
+  phone              String?
+  address            String?
+  logoUrl            String?
+  gstin              String?
+  pan                String?
+  defaultCurrency    String   @default("INR")
+  invoicePrefix      String   @default("MN-2026-")
+  invoiceNextSeq     Int      @default(1)
+  defaultTerms       String?
+  defaultNotes       String?
+  bankName           String?
+  accountName        String?
+  accountNumber      String?
+  ifscCode           String?
+  upiId              String?
+  lateFeeBps         Int      @default(0)
+  gstEnabled         Boolean  @default(true)
+  tdsEnabled         Boolean  @default(false)
+  tdsBps             Int      @default(1000)
+  reminderConfigJson Json?
+  razorpayEnabled    Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Client {
+  id               String          @id @default(cuid())
+  name             String
+  company          String?
+  email            String?
+  phone            String?
+  address          String?
+  gstin            String?
+  currency         String          @default("INR")
+  paymentTermsDays Int             @default(14)
+  source           String?
+  leadStage        LeadStage       @default(LEAD)
+  status           ClientStatus    @default(PROSPECT)
+  notes            String?
+  nextFollowUpAt   DateTime?
+  contacts         Contact[]
+  projects         Project[]
+  invoices         Invoice[]
+  payments         Payment[]
+  calendarEvents   CalendarEvent[]
+  fileLinks        FileLink[]
+  clientNotes      Note[]
+  tags             ClientTag[]
+  deletedAt        DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([leadStage])
+  @@index([status])
+  @@index([nextFollowUpAt])
+  @@index([deletedAt])
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name      String
+  role      String?
+  email     String?
+  phone     String?
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clientId])
+}
+
+model Tag {
+  id        String      @id @default(cuid())
+  name      String      @unique
+  color     String      @default("slate")
+  clients   ClientTag[]
+  tasks     TaskTag[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model ClientTag {
+  clientId  String
+  tagId     String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  tag       Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([clientId, tagId])
+  @@index([tagId])
+}
+
+model TaskTag {
+  taskId    String
+  tagId     String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  tag       Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([taskId, tagId])
+  @@index([tagId])
+}
+
+model Project {
+  id              String            @id @default(cuid())
+  clientId        String
+  client          Client            @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  name            String
+  code            String?
+  type            String            @default("Web Platform")
+  stage           ProjectStage      @default(DISCOVERY)
+  status          ProjectStatus     @default(ACTIVE)
+  priority        Priority          @default(MEDIUM)
+  billingType     BillingType       @default(FIXED)
+  budgetMinor     Int               @default(0)
+  hourlyRateMinor Int?
+  currency        String            @default("INR")
+  color           String            @default("#252525")
+  startDate       DateTime?
+  deadline        DateTime?
+  repoUrl         String?
+  liveUrl         String?
+  techStack       String[]          @default([])
+  stageLogs       ProjectStageLog[]
+  milestones      Milestone[]
+  checklistItems  ChecklistItem[]
+  scopeChanges    ScopeChange[]
+  tasks           Task[]
+  timeEntries     TimeEntry[]
+  calendarEvents  CalendarEvent[]
+  invoices        Invoice[]
+  expenses        Expense[]
+  fileLinks       FileLink[]
+  notes           Note[]
+  deletedAt       DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([clientId])
+  @@index([status])
+  @@index([stage])
+  @@index([deadline])
+  @@index([deletedAt])
+}
+
+model ProjectStageLog {
+  id        String        @id @default(cuid())
+  projectId String
+  project   Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fromStage ProjectStage?
+  toStage   ProjectStage
+  note      String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([projectId])
+}
+
+model Milestone {
+  id             String          @id @default(cuid())
+  projectId      String
+  project        Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title          String
+  description    String?
+  dueDate        DateTime?
+  amountMinor    Int?
+  status         MilestoneStatus @default(PENDING)
+  orderIndex     Int             @default(0)
+  invoiceId      String?
+  checklistItems ChecklistItem[] @relation("MilestoneChecklist")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model ChecklistItem {
+  id           String     @id @default(cuid())
+  projectId    String
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestoneId  String?
+  milestone    Milestone? @relation("MilestoneChecklist", fields: [milestoneId], references: [id], onDelete: SetNull)
+  title        String
+  category     String     @default("Setup")
+  completed    Boolean    @default(false)
+  linkedTaskId String?
+  orderIndex   Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([projectId])
+  @@index([milestoneId])
+}
+
+model ScopeChange {
+  id          String            @id @default(cuid())
+  projectId   String
+  project     Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  amountMinor Int               @default(0)
+  status      ScopeChangeStatus @default(PROPOSED)
+  invoiceId   String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+}
+
+model Task {
+  id               String      @id @default(cuid())
+  projectId        String
+  project          Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title            String
+  description      String?
+  status           TaskStatus  @default(TODO)
+  priority         Priority    @default(MEDIUM)
+  dueDate          DateTime?
+  estimateMinutes  Int?
+  recurrence       Recurrence  @default(NONE)
+  nextRecurrenceAt DateTime?
+  attachmentLinks  String[]    @default([])
+  orderIndex       Int         @default(0)
+  completedAt      DateTime?
+  subtasks         Subtask[]
+  timeEntries      TimeEntry[]
+  tags             TaskTag[]
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+  @@index([dueDate])
+  @@index([priority])
+}
+
+model Subtask {
+  id         String   @id @default(cuid())
+  taskId     String
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  title      String
+  completed  Boolean  @default(false)
+  orderIndex Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([taskId])
+}
+
+model TimeEntry {
+  id              String    @id @default(cuid())
+  projectId       String
+  project         Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  taskId          String?
+  task            Task?     @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  description     String?
+  startedAt       DateTime
+  endedAt         DateTime?
+  durationMinutes Int       @default(0)
+  billable        Boolean   @default(true)
+  hourlyRateMinor Int?
+  invoiceId       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([projectId])
+  @@index([taskId])
+  @@index([startedAt])
+}
+
+model CalendarEvent {
+  id             String            @id @default(cuid())
+  projectId      String?
+  project        Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  clientId       String?
+  client         Client?           @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  title          String
+  type           CalendarEventType @default(MEETING)
+  startsAt       DateTime
+  endsAt         DateTime?
+  allDay         Boolean           @default(false)
+  locationOrLink String?
+  notes          String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([projectId])
+  @@index([clientId])
+  @@index([startsAt])
+}
+
+model Invoice {
+  id               String              @id @default(cuid())
+  clientId         String
+  client           Client              @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  projectId        String?
+  project          Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  number           String              @unique
+  kind             InvoiceKind         @default(INVOICE)
+  status           InvoiceStatus       @default(DRAFT)
+  issueDate        DateTime
+  dueDate          DateTime
+  currency         String              @default("INR")
+  subtotalMinor    Int                 @default(0)
+  discountMinor    Int                 @default(0)
+  taxMode          TaxMode             @default(CGST_SGST)
+  taxMinor         Int                 @default(0)
+  tdsMinor         Int                 @default(0)
+  totalMinor       Int                 @default(0)
+  paidMinor        Int                 @default(0)
+  balanceMinor     Int                 @default(0)
+  notes            String?
+  terms            String?
+  bankSnapshotJson Json?
+  publicToken      String              @unique @default(cuid())
+  viewedAt         DateTime?
+  viewCount        Int                 @default(0)
+  sentAt           DateTime?
+  voidedAt         DateTime?
+  voidReason       String?
+  recurrence       Recurrence          @default(NONE)
+  nextIssueDate    DateTime?
+  version          Int                 @default(1)
+  parentInvoiceId  String?
+  items            InvoiceItem[]
+  versions         InvoiceVersion[]
+  allocations      PaymentAllocation[]
+  deletedAt        DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([clientId])
+  @@index([projectId])
+  @@index([status])
+  @@index([dueDate])
+  @@index([deletedAt])
+}
+
+model InvoiceItem {
+  id             String   @id @default(cuid())
+  invoiceId      String
+  invoice        Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description    String
+  hsnSac         String?
+  quantity       Float    @default(1)
+  unitRateMinor  Int
+  taxRateBps     Int      @default(1800)
+  discountMinor  Int      @default(0)
+  lineTotalMinor Int
+  sourceType     String?
+  sourceId       String?
+  orderIndex     Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([invoiceId])
+}
+
+model InvoiceVersion {
+  id           String   @id @default(cuid())
+  invoiceId    String
+  invoice      Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  version      Int
+  snapshotJson Json
+  reason       String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([invoiceId])
+}
+
+model Payment {
+  id               String              @id @default(cuid())
+  clientId         String?
+  client           Client?             @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  amountMinor      Int
+  currency         String              @default("INR")
+  paidAt           DateTime
+  method           PaymentMethod       @default(BANK_TRANSFER)
+  reference        String?
+  notes            String?
+  receiptUrl       String?
+  unallocatedMinor Int                 @default(0)
+  allocations      PaymentAllocation[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([clientId])
+  @@index([paidAt])
+}
+
+model PaymentAllocation {
+  id          String   @id @default(cuid())
+  paymentId   String
+  payment     Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amountMinor Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([paymentId])
+  @@index([invoiceId])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  projectId   String?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  date        DateTime
+  category    String
+  vendor      String
+  description String?
+  amountMinor Int
+  taxMinor    Int      @default(0)
+  currency    String   @default("INR")
+  receiptUrl  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([date])
+  @@index([category])
+}
+
+model Template {
+  id         String       @id @default(cuid())
+  kind       TemplateKind
+  name       String
+  subject    String?
+  bodyOrJson Json
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([kind])
+}
+
+model FileLink {
+  id        String       @id @default(cuid())
+  clientId  String?
+  client    Client?      @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  projectId String?
+  project   Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  name      String
+  provider  FileProvider @default(OTHER)
+  url       String
+  notes     String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([clientId])
+  @@index([projectId])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  clientId  String?
+  client    Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String
+  content   String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clientId])
+  @@index([projectId])
+}
+
+model Comment {
+  id         String     @id @default(cuid())
+  entityType EntityType
+  entityId   String
+  authorName String     @default("M. Nagaruthwik")
+  body       String
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([entityType, entityId])
+}
+
+model ActivityLog {
+  id         String     @id @default(cuid())
+  entityType EntityType
+  entityId   String
+  action     String
+  summary    String
+  metaJson   Json?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model Notification {
+  id           String      @id @default(cuid())
+  type         String
+  title        String
+  body         String
+  entityType   EntityType?
+  entityId     String?
+  linkHref     String?
+  readAt       DateTime?
+  snoozedUntil DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([readAt])
+  @@index([createdAt])
+}
+
+model Reminder {
+  id          String     @id @default(cuid())
+  entityType  EntityType
+  entityId    String
+  dueAt       DateTime
+  title       String
+  completedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([entityType, entityId])
+  @@index([dueAt])
+}

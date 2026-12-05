@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "portfolio",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "-p", "3002"],
+      "port": 3002
+    },
+    {
+      "name": "jeeva-frontend",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/ruthw/Documents/Software HMS/jeeva-frontend/node_modules/next/dist/bin/next",
+        "dev",
+        "C:/Users/ruthw/Documents/Software HMS/jeeva-frontend",
+        "-p",
+        "3010"
+      ],
+      "port": 3010
+    },
+    {
+      "name": "maera-crm",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/ruthw/Documents/SaaS/maera-crm/node_modules/next/dist/bin/next",
+        "dev",
+        "C:/Users/ruthw/Documents/SaaS/maera-crm",
+        "-p",
+        "3011"
+      ],
+      "port": 3011
+    }
+  ]
+}

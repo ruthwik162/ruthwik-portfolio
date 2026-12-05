@@ -1,0 +1,316 @@
+/* Scoped Manage CRM Portal Theme — isolated under .manage so public portfolio stays untouched */
+
+.manage {
+  /* Core White-Shade Surfaces & Ink Tokens */
+  --m-surface: #ffffff;
+  --m-canvas: #fcfcfc;
+  --m-subtle: #f7f7f7;
+  --m-sidebar: #f8f8f7;
+  --m-backdrop: #ebebea;
+  --m-hairline: #eaeaea;
+  --m-hairline-strong: #d8d8d5;
+  --m-divider: #efefef;
+  --m-border-subtle: rgba(37, 37, 37, 0.07);
+  --m-ink: #252525;
+  --m-ink-hover: #3a3a3a;
+  --m-secondary: #6b6b68;
+  --m-tertiary: #9a9a96;
+
+  /* Action & Accent Colors */
+  --m-accent: #16a34a;
+  --m-accent-soft: #ecfdf5;
+  --m-accent-border: #d1fae5;
+  --m-danger: #e11d48;
+  --m-warning: #d97706;
+  --m-info: #2563eb;
+  --m-violet: #7c3aed;
+
+  /* Semantic Status Chip Tints */
+  --m-chip-peach-bg: #fbeae2;
+  --m-chip-peach-fg: #7c3f28;
+  --m-chip-mint-bg: #e4f3ea;
+  --m-chip-mint-fg: #1f5e3b;
+  --m-chip-sky-bg: #e5f0fa;
+  --m-chip-sky-fg: #25537a;
+  --m-chip-rose-bg: #fae7ea;
+  --m-chip-rose-fg: #7d2f3d;
+  --m-chip-lilac-bg: #efeaf8;
+  --m-chip-lilac-fg: #4d3a73;
+  --m-chip-neutral-bg: #ededea;
+  --m-chip-neutral-fg: #4a4a47;
+
+  /* Elevation & Control Tokens */
+  --m-radius-sm: 8px;
+  --m-radius-md: 12px;
+  --m-radius-lg: 16px;
+  --m-focus-ring: 0 0 0 3px rgba(37, 37, 37, 0.08);
+  --m-shadow-control: 0 1px 2px rgba(37, 37, 37, 0.03);
+  --m-shadow-card: 0 1px 2px rgba(37, 37, 37, 0.03), 0 8px 24px -12px rgba(37, 37, 37, 0.05);
+  --m-shadow-elevated: 0 2px 6px rgba(37, 37, 37, 0.04), 0 12px 32px -8px rgba(37, 37, 37, 0.08);
+  --m-shadow-popover: 0 10px 28px -6px rgba(37, 37, 37, 0.1), 0 2px 6px rgba(37, 37, 37, 0.04);
+  --m-shadow-active-nav: 0 1px 2px rgba(37, 37, 37, 0.05);
+
+  font-family: var(--font-manage-sans), "vanga", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--m-ink);
+  background-color: var(--m-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.manage button,
+.manage input,
+.manage select,
+.manage textarea {
+  font-family: inherit;
+}
+
+/* Card, Recessed Header/Footer & Raiser Utilities */
+.manage-card-surface {
+  background-color: var(--m-surface);
+  border: 1px solid #e7e7e4;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 1px 2px rgba(37, 37, 37, 0.04),
+    0 12px 28px -14px rgba(37, 37, 37, 0.07);
+}
+
+.manage-card-header {
+  background-color: var(--m-subtle);
+  border-bottom: 1px solid var(--m-divider);
+}
+
+.manage-card-footer {
+  background-color: var(--m-subtle);
+  border-top: 1px solid var(--m-divider);
+}
+
+.manage-raiser {
+  height: 1px;
+  width: 100%;
+  background-color: var(--m-divider);
+}
+
+.manage-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background-color: var(--m-subtle);
+  border: 1px solid var(--m-hairline);
+  border-radius: 9999px;
+}
+
+.manage ::selection {
+  background-color: #252525;
+  color: #ffffff;
+}
+
+.manage *:focus-visible {
+  outline: 2px solid #252525;
+  outline-offset: 2px;
+}
+
+.manage .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native Text Boxes, Selects & Textareas */
+.manage input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+.manage textarea,
+.manage select {
+  background-color: var(--m-surface);
+  border: 1px solid var(--m-hairline);
+  border-radius: var(--m-radius-sm);
+  color: var(--m-ink);
+  box-shadow: var(--m-shadow-control);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.manage input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):hover:not(:disabled),
+.manage textarea:hover:not(:disabled),
+.manage select:hover:not(:disabled) {
+  border-color: var(--m-hairline-strong);
+}
+
+.manage input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):focus,
+.manage textarea:focus,
+.manage select:focus {
+  outline: none;
+  border-color: var(--m-ink);
+  box-shadow: var(--m-focus-ring);
+}
+
+.manage input:disabled,
+.manage textarea:disabled,
+.manage select:disabled {
+  background-color: var(--m-subtle);
+  color: var(--m-tertiary);
+  cursor: not-allowed;
+}
+
+/* Custom Range Slider */
+.manage input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--m-hairline);
+  outline: none;
+  cursor: pointer;
+}
+
+.manage input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--m-surface);
+  border: 2px solid var(--m-ink);
+  box-shadow: 0 1px 3px rgba(37, 37, 37, 0.2);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.manage input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 4px rgba(37, 37, 37, 0.08);
+}
+
+.manage input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--m-surface);
+  border: 2px solid var(--m-ink);
+  box-shadow: 0 1px 3px rgba(37, 37, 37, 0.2);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+/* Custom Radio & Checkbox Controls */
+.manage input[type="radio"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  border: 1.5px solid #d4d4ce;
+  background-color: var(--m-surface);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.manage input[type="radio"]:hover:not(:disabled) {
+  border-color: var(--m-ink);
+}
+
+.manage input[type="radio"]:checked {
+  border-color: var(--m-ink);
+  background-color: var(--m-ink);
+  box-shadow: inset 0 0 0 3px var(--m-surface);
+}
+
+.manage input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 4.5px;
+  border: 1.5px solid #d4d4ce;
+  background-color: var(--m-surface);
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-content: center;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.manage input[type="checkbox"]:hover:not(:disabled) {
+  border-color: var(--m-ink);
+}
+
+.manage input[type="checkbox"]:checked {
+  border-color: var(--m-ink);
+  background-color: var(--m-ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.5 5 9l4.5-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 10px 10px;
+}
+
+/* Tree connector lines for sidebar Projects tree */
+.manage-tree-branch {
+  position: relative;
+}
+
+.manage-tree-branch::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: -9px;
+  width: 9px;
+  height: 22px;
+  border-left: 1px solid #e2e2de;
+  border-bottom: 1px solid #e2e2de;
+  border-bottom-left-radius: 5px;
+  pointer-events: none;
+}
+
+.manage-tree-rail {
+  position: relative;
+}
+
+.manage-tree-rail::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 4px;
+  bottom: 13px;
+  width: 1px;
+  background-color: #e2e2de;
+  pointer-events: none;
+}
+
+/* Skeleton shimmer */
+@keyframes manage-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.manage-skeleton {
+  background: linear-gradient(90deg, #f3f3f1 25%, #e9e9e5 50%, #f3f3f1 75%);
+  background-size: 200% 100%;
+  animation: manage-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manage *,
+  .manage *::before,
+  .manage *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hide all scrollbars cleanly inside Manage while keeping smooth Lenis & wheel scroll */
+.manage,
+.manage * {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.manage::-webkit-scrollbar,
+.manage *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

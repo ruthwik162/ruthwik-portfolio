@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Plakat";
+  src: url("/fonts/plakat-grotesk-regular.woff2") format("woff2"),
+       url("/fonts/plakat-grotesk-regular.ttf") format("truetype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plakat";
+  src: url("/fonts/plakat-grotesk-bold.woff2") format("woff2"),
+       url("/fonts/plakat-grotesk-bold.ttf") format("truetype");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "vanga";
+  src: url("/fonts/Vanga.woff2") format("woff2"),
+       url("/fonts/vanga.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "peristiwa";
+  src: url("/fonts/peristiwa.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-plakat {
+  font-family: "Plakat", "vanga", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.font-vanga {
+  font-family: "vanga", "Plakat", sans-serif;
+}
+
+.font-peristiwa {
+  font-family: "peristiwa", cursive, serif;
+}
+
+/* Base resets & typography */
+html,
+body {
+  background-color: #ffffff;
+  color: #000000;
+  font-family: "vanga", "Plakat", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+.text-ink {
+  color: #111116;
+}
+
+.t-display {
+  font-size: clamp(30px, 4.4vw, 72px);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.t-lead {
+  font-size: clamp(20px, 1.9vw, 30px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  font-weight: 400;
+}
+
+.t-body {
+  font-size: clamp(12px, 0.9vw, 14px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.t-label {
+  font-size: 12px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.t-micro {
+  font-size: 10px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.t-title {
+  font-size: clamp(16px, 1.45vw, 24px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  word-spacing: 0.25em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+::selection {
+  background-color: #d92626;
+  color: #ffffff;
+}
