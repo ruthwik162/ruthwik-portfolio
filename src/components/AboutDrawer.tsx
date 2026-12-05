@@ -192,40 +192,44 @@ function M({ children, as = "div" }: { children: ReactNode; as?: "div" | "span" 
   );
 }
 
+/* ─────────────────────────────────────────────────────────────── */
+/*  COPY — plain, everyday English                                  */
+/* ─────────────────────────────────────────────────────────────── */
+
 const STATS = [
-  { value: "14+", label: "Production Shipped" },
-  { value: "60 FPS", label: "Motion Physics" },
-  { value: "0%", label: "Handoff Drift" },
+  { value: "14+", label: "Projects Launched" },
+  { value: "Smooth", label: "Animations" },
+  { value: "100%", label: "Matches Your Design" },
 ];
 
 const SELECTED_WORKS = [
-  { year: "2026", title: "Maéra Makeover & Academy", note: "Salon Tech · Live Production" },
-  { year: "2026", title: "Okāsa Designs", note: "3D Spatial · Featured" },
-  { year: "2026", title: "Jeeva Multispeciality Hospital", note: "Enterprise ERP · Active" },
-  { year: "2025", title: "Netha Silks & Co", note: "Heritage E-Commerce · Scaled" },
-  { year: "2026", title: "One Prime Studio", note: "Directors Archive · Flagship" },
+  { year: "2026", title: "Maéra Makeover & Academy", note: "Salon website & software · Live" },
+  { year: "2026", title: "Okāsa Designs", note: "3D website · Featured" },
+  { year: "2026", title: "Jeeva Multispeciality Hospital", note: "Hospital management software · In use" },
+  { year: "2025", title: "Netha Silks & Co", note: "Online silk store · Growing" },
+  { year: "2026", title: "One Prime Studio", note: "Film directors' archive · Main project" },
 ];
 
-const DISCIPLINES = [
+const WHAT_I_DO = [
   {
-    step: "01 · CREATIVE FRONT-END",
-    desc: "Translates editorial and graphic design principles into living web grids. Tight leading, bespoke type hierarchies, and responsive micro-details that reject generic templates.",
+    step: "DESIGNING WEBSITES",
+    desc: "I turn layouts and graphic design into real web pages. Clear text, careful spacing, and small details that work on every screen. Never a boring template.",
   },
   {
-    step: "02 · MOTION & SHADERS",
-    desc: "Choreographs ScrollTrigger scrubbing, masked reveals, and WebGL dome shaders so every transition feels weighted, physical, and purposeful.",
+    step: "ANIMATION & MOTION",
+    desc: "I add smooth animations as you scroll and move between pages, so everything feels natural and every movement has a purpose.",
   },
   {
-    step: "03 · FULL-STACK SYSTEMS",
-    desc: "Architects scalable Next.js applications, PostgreSQL and Prisma data models, auth flows, and custom CRM and ERP control rooms built for daily reliability.",
+    step: "BUILDING THE WHOLE PRODUCT",
+    desc: "I build everything, from what you see on screen to the database behind it. That includes logins and business tools, like customer management and hospital software, made to work reliably every day.",
   },
 ];
 
-const PRINCIPLES = [
-  "Spends obsessive hours fine-tuning easing curves, scroll inertia, and 300ms micro-delays until interactions feel tangible.",
-  "Founded One Prime Studio on one conviction: what you approve on the call is exactly what goes live, zero corners cut.",
-  "Draws inspiration from film posters, Telugu cinema craft, and brutalist Swiss layouts rather than generic SaaS kits.",
-  "Builds end-to-end as a single operator: same person composing the grid in Figma, same person shipping from the terminal.",
+const HOW_I_WORK = [
+  "I spend hours fine-tuning how things move and scroll, until every click feels smooth and natural.",
+  "I started One Prime Studio on one promise: what you approve on the call is exactly what goes live. No shortcuts.",
+  "My ideas come from film posters, Telugu cinema, and clean, simple layouts, not from ready-made website templates.",
+  "I do the whole job myself. I design it and I build it, so one person takes your idea all the way to launch.",
 ];
 
 const WORK_OFFSETS = [
@@ -242,10 +246,10 @@ const CADENCE_OFFSETS = [
   "sm:ml-[28%]",
 ];
 
-const DOSSIER_FACTS = [
-  { k: "Location", v: "Hyderabad, Telangana, India" },
+const QUICK_FACTS = [
+  { k: "Where", v: "Hyderabad, Telangana, India" },
   { k: "Studio", v: "One Prime Studio & Nothing2Real" },
-  { k: "Availability", v: "Taking selective Q1–Q2 commissions (2026–2027)" },
+  { k: "Open for work", v: "Taking new projects from Q1 2027" },
 ];
 
 const subscribeNoop = () => () => {};
@@ -702,7 +706,7 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
           <span className="text-black/45 font-light">(Esc)</span>
         </button>
 
-        {/* Scrollable Approach-Style Founder Dossier */}
+        {/* Scrollable About Section */}
         <div
           ref={scrollRef}
           tabIndex={0}
@@ -710,17 +714,15 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
           className="relative z-10 h-full overflow-y-auto overflow-x-hidden overscroll-contain px-6 sm:px-10 md:px-14 pb-16 pt-8 focus:outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <div ref={contentRef} className="flex flex-col gap-12 sm:gap-14">
-            {/* 1. Staggered Approach-Style Opening Lockup */}
+            {/* 1. Staggered Opening Lockup */}
             <div className="pt-2 pr-20 flex flex-col gap-[1.15em] uppercase text-[11px] sm:text-[13px] md:text-[14px] font-semibold leading-[1.06] tracking-[-0.01em] text-black">
               <div className="ml-[1.5em]">
                 <M>
-                  <div>FOUNDER DOSSIER</div>
+                  <div>ABOUT ME</div>
                 </M>
                 <M>
                   <div className="flex items-center gap-[0.28em]">
-                    <span className="tabular-nums">
-                      01 · 01
-                    </span>
+                    <span>HELLO</span>
                     <Dots count={2} />
                   </div>
                 </M>
@@ -729,7 +731,7 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
               <div className="ml-[5.2em]">
                 <M>
                   <div className="font-normal text-black/60">
-                    INDEPENDENT · SINCE 2025
+                    FREELANCER · SINCE 2025
                   </div>
                 </M>
                 <M>
@@ -738,26 +740,26 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
                   </div>
                 </M>
                 <M>
-                  <div>ONEPRIME</div>
+                  <div>ONE PRIME STUDIO</div>
                 </M>
               </div>
 
               <div className="ml-0">
                 <M>
                   <div className="text-black/45 lowercase font-medium">
-                    built on
+                    my promise
                   </div>
                 </M>
                 <M>
                   <div className="flex items-center gap-[0.28em]">
                     <Dots count={2} />
-                    <span>NO HANDOFF DRIFT</span>
+                    <span>WHAT YOU SEE IS WHAT YOU GET</span>
                   </div>
                 </M>
               </div>
             </div>
 
-            {/* 2. Monumental Title & Lead Statement */}
+            {/* 2. Title & Lead Statement */}
             <div className="space-y-4 pt-4 border-t border-black/15">
               <h2
                 id={titleId}
@@ -770,12 +772,12 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
 
               <M>
                 <p className="text-[20px] sm:text-[26px] md:text-[30px] font-medium leading-[1.08] tracking-[-0.04em] text-black max-w-[34ch]">
-                  Designer &amp; Developer, founder of One Prime Studio. What you approve on the call is exactly what goes live.
+                  I&apos;m a designer and developer, and the founder of One Prime Studio. The design you approve on the call is exactly what goes live.
                 </p>
               </M>
             </div>
 
-            {/* 3. Key Metrics Strip */}
+            {/* 3. Key Numbers */}
             <div className="grid grid-cols-3 gap-4 sm:gap-8 py-6 border-y border-black/15">
               {STATS.map((stat) => (
                 <div key={stat.label}>
@@ -801,7 +803,7 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
                     aria-hidden="true"
                     className="text-[11px] font-light uppercase tracking-[0.06em] text-black/50 [writing-mode:vertical-rl] rotate-180"
                   >
-                    DESIGNER · DEVELOPER
+                    DESIGNER &amp; DEVELOPER
                   </span>
                 </M>
               </div>
@@ -810,12 +812,12 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
               </div>
             </div>
 
-            {/* 5. Staggered Approach-Style Creed & Journey */}
+            {/* 5. Motto, Story & How I Work */}
             <div className="flex flex-col gap-9 sm:gap-11">
               <div className="max-w-[560px] sm:ml-[4%] space-y-1.5">
                 <M>
                   <div className="lowercase text-[15px] sm:text-[18px] font-medium text-black/45 tracking-[-0.02em]">
-                    the creed
+                    my motto
                   </div>
                 </M>
                 <M>
@@ -823,17 +825,22 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
                     &ldquo;Sollu Cheppadaniki Kadhu, Sollution Ivvadaniki Vacha Bro.&rdquo;
                   </p>
                 </M>
+                <M>
+                  <p className="text-[14px] sm:text-[16px] font-light leading-[1.25] tracking-[-0.02em] text-black/60">
+                    In plain words: I&apos;m not here to just talk. I&apos;m here to solve your problem.
+                  </p>
+                </M>
               </div>
 
               <div className="max-w-[540px] sm:ml-[18%] space-y-1.5">
                 <M>
                   <div className="lowercase text-[15px] sm:text-[18px] font-medium text-black/45 tracking-[-0.02em]">
-                    the journey
+                    my story
                   </div>
                 </M>
                 <M>
                   <p className="text-[17px] sm:text-[22px] font-medium leading-[1.14] tracking-[-0.03em] text-black">
-                    Born and raised in Hyderabad, approaching code as art direction, turning static layouts into tactile, fast-shipping software.
+                    I&apos;m from Telangana and I work from Hyderabad. I treat code like art: I take a plain design and turn it into a fast, smooth website that people enjoy using.
                   </p>
                 </M>
               </div>
@@ -841,22 +848,22 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
               <div className="max-w-[640px] space-y-1.5 pt-1">
                 <M>
                   <div className="lowercase text-[15px] sm:text-[18px] font-medium text-black/45 tracking-[-0.02em]">
-                    single-operator standard
+                    one person, start to finish
                   </div>
                 </M>
                 <M>
                   <p className="text-[15px] sm:text-[18px] font-light leading-[1.28] tracking-[-0.02em] text-black/80">
-                    He founded One Prime Studio &amp; Nothing2Real to build digital products that command attention within five seconds, from bespoke spatial portfolios and headless commerce to mission-critical hospital ERPs and multi-branch salon CRMs.
+                    I started One Prime Studio and Nothing2Real to build websites and software that people notice within five seconds. My work includes custom portfolio websites, online stores, hospital management software, and customer systems for salons with many branches.
                   </p>
                 </M>
               </div>
             </div>
 
-            {/* 6. Sculptural Staggered Selected Works */}
+            {/* 6. My Work */}
             <div className="flex flex-col gap-5 sm:gap-6 pt-4">
               <M>
                 <div className="lowercase text-[15px] sm:text-[18px] font-medium text-black/45 tracking-[-0.02em] flex items-center gap-[0.3em]">
-                  <span>shipped archives</span>
+                  <span>my work</span>
                   <Dots count={2} />
                 </div>
               </M>
@@ -885,19 +892,16 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
               </div>
             </div>
 
-            {/* 7. Stepped Diagonal Disciplines & Craft */}
+            {/* 7. What I Do */}
             <div className="flex flex-col gap-6 sm:gap-7 pt-6">
               <M>
-                <div className="flex items-baseline gap-3 text-[15px] sm:text-[18px] font-medium tracking-[-0.02em]">
-                  <span className="lowercase text-black/45">disciplines &amp; craft</span>
-                  <span className="uppercase text-[12px] sm:text-[14px] font-semibold text-black">
-                    · 60 FPS
-                  </span>
+                <div className="text-[15px] sm:text-[18px] font-medium tracking-[-0.02em]">
+                  <span className="lowercase text-black/45">what i do</span>
                 </div>
               </M>
 
               <div className="flex flex-col gap-6 sm:gap-7">
-                {DISCIPLINES.map((item, idx) => (
+                {WHAT_I_DO.map((item, idx) => (
                   <div
                     key={item.step}
                     className={`${CADENCE_OFFSETS[idx % CADENCE_OFFSETS.length]} max-w-[480px] space-y-1`}
@@ -905,7 +909,7 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
                     <M>
                       <div className="text-[14px] sm:text-[16px] font-semibold uppercase tracking-[-0.02em] text-black flex items-center gap-[0.28em]">
                         <span>{item.step}</span>
-                        {idx === DISCIPLINES.length - 1 && <Dots count={2} />}
+                        {idx === WHAT_I_DO.length - 1 && <Dots count={2} />}
                       </div>
                     </M>
                     <M>
@@ -918,15 +922,15 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
               </div>
             </div>
 
-            {/* 8. Principles & Profile Dossier */}
+            {/* 8. How I Work & Quick Facts */}
             <div className="flex flex-col gap-8 pt-6">
               <div className="max-w-[600px] sm:ml-auto sm:text-right space-y-3">
                 <M>
                   <div className="lowercase text-[15px] sm:text-[18px] font-medium text-black/45 tracking-[-0.02em]">
-                    principles &amp; ethos
+                    how i work
                   </div>
                 </M>
-                {PRINCIPLES.map((line, i) => (
+                {HOW_I_WORK.map((line, i) => (
                   <M key={i}>
                     <p className="text-[15px] sm:text-[18px] font-light leading-[1.24] tracking-[-0.02em] text-black/80">
                       <span className="text-[#d92626] font-semibold mr-2 tabular-nums">
@@ -941,10 +945,10 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
               <div className="max-w-[620px] space-y-3">
                 <M>
                   <div className="lowercase text-[15px] sm:text-[18px] font-medium text-black/45 tracking-[-0.02em]">
-                    dossier &amp; availability
+                    quick facts
                   </div>
                 </M>
-                {DOSSIER_FACTS.map((fact) => (
+                {QUICK_FACTS.map((fact) => (
                   <M key={fact.k}>
                     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[14px] sm:text-[16px] leading-[1.2]">
                       <span className="uppercase text-[11px] sm:text-[13px] font-semibold text-black/45 w-28 shrink-0">
@@ -957,10 +961,10 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
               </div>
             </div>
 
-            {/* 9. Minimal Swiss Editorial Footer Controls */}
+            {/* 9. Footer Controls */}
             <div className="pt-8 border-t border-black/15 flex flex-wrap items-center justify-between gap-5">
               <div className="text-[13px] sm:text-[15px] uppercase tracking-[-0.02em] font-light text-black/55">
-                M. Nagaruthwik · One Prime Archives ©
+                © M. Nagaruthwik · One Prime Studio
               </div>
 
               <div className="flex flex-wrap items-center gap-6 text-[14px] sm:text-[16px] uppercase tracking-[-0.03em]">
@@ -981,7 +985,7 @@ export default function AboutDrawer({ open, isOpen, onClose }: Props) {
                   href="mailto:hello@nagaruthwik.com?subject=Project%20Inquiry"
                   className="group inline-flex items-center gap-1.5 font-semibold text-black hover:text-[#d92626] transition-colors duration-[450ms] ease-[cubic-bezier(0.87,0,0.13,1)]"
                 >
-                  <HoverLine mode="draw">start sprint</HoverLine>
+                  <HoverLine mode="draw">start a project</HoverLine>
                   <ArrowIcon direction="up-right" />
                 </a>
               </div>

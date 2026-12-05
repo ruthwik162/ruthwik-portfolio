@@ -100,7 +100,8 @@ export default function HandbillFooter() {
     <footer
       ref={footerRef}
       id="contact"
-      className="relative z-20 isolate overflow-hidden bg-transparent border-t border-black/10 font-vanga text-black"
+      // Fixed footer height: 65svh on mobile, 70svh from sm (≥640px) up
+      className="relative z-20 isolate h-[65svh] overflow-hidden bg-transparent font-vanga text-black sm:h-[70svh]"
     >
       {/* Subtle crimson cursor ember over transparent frosted backdrop */}
       <div
@@ -113,36 +114,37 @@ export default function HandbillFooter() {
         }}
       />
 
-      <div className="mx-auto flex min-h-[86svh] max-w-6xl flex-col px-6 py-16 sm:px-10 sm:py-24">
+      {/* Content fills the footer height; spacing is svh-based so it scales with the screen */}
+      <div className="mx-auto flex h-full max-w-6xl flex-col justify-between px-5 py-[3svh] sm:px-10 sm:py-[3.5svh]">
         {/* Centre Statement */}
-        <div className="flex flex-1 flex-col items-center justify-center gap-12 text-center sm:gap-16">
-          <p className="ft-line m-0 text-[clamp(1.1rem,2.4vw,1.6rem)] font-bold uppercase leading-[1.1] tracking-[-0.01em] text-black">
-            ONEPRIME,
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[2.4svh] text-center sm:gap-[3svh]">
+          <p className="ft-line m-0 text-[clamp(1rem,2.4vw,1.6rem)] font-bold uppercase leading-[1.1] tracking-[-0.01em] text-black">
+            ONEPRIME Studio,
           </p>
 
-          <p className="ft-line m-0 max-w-[34ch] text-[clamp(0.9rem,1.7vw,1.15rem)] font-bold uppercase leading-[1.25] tracking-[-0.005em] text-black sm:max-w-none">
+          <p className="ft-line m-0 max-w-[30ch] text-[clamp(0.8rem,1.7vw,1.15rem)] font-bold uppercase leading-[1.25] tracking-[-0.005em] text-black sm:max-w-none">
             A STUDIO FOR ALL
             <br />
             THE BRANDS THAT REFUSE TO LOOK LIKE A TEMPLATE
           </p>
 
-          <p className="ft-line m-0 text-[12px] sm:text-[13px] text-black/60">No. 1 with</p>
+          <p className="ft-line m-0 text-[11px] text-black/60 sm:text-[13px]">No. 1 with</p>
         </div>
 
-        {/* Lower Symmetrical Handbill Grid */}
-        <div className="mt-16 grid gap-10 sm:mt-24 sm:grid-cols-2 sm:gap-x-12 sm:gap-y-14">
-          {/* Left: Tiny 4:5 Actual Project Cover Plates + Socials */}
-          <div className="ft-line flex flex-col justify-end gap-6 sm:items-end sm:pr-6">
+        {/* Lower Symmetrical Handbill Grid — two columns on every screen so it stays short */}
+        <div className="mt-[2.5svh] grid grid-cols-2 gap-x-4 gap-y-[2.2svh] sm:mt-[3svh] sm:gap-x-12 sm:gap-y-[3svh]">
+          {/* Left: Tiny 4:5 Project Cover Plates + Socials */}
+          <div className="ft-line flex flex-col justify-end gap-[1.6svh] sm:items-end sm:gap-[2svh] sm:pr-6">
             <ul
               aria-label="Selected project previews"
-              className="m-0 flex list-none items-center gap-2.5 p-0 sm:justify-end"
+              className="m-0 flex list-none items-center gap-2 p-0 sm:justify-end sm:gap-2.5"
             >
               {COVER_THUMBS.map((thumb) => (
                 <li key={thumb.title}>
                   <a
                     href="#work"
                     title={thumb.title}
-                    className={`group relative block w-9 sm:w-10 aspect-[4/5] overflow-hidden focus-visible:outline-none ${
+                    className={`group relative block aspect-[4/5] w-7 overflow-hidden focus-visible:outline-none sm:w-10 ${
                       thumb.isCutout
                         ? "bg-[radial-gradient(circle_at_50%_40%,#f3f2ee_0%,#dddbd5_100%)]"
                         : "bg-black/5"
@@ -162,12 +164,12 @@ export default function HandbillFooter() {
               ))}
             </ul>
 
-            <div className="flex flex-wrap items-center gap-4 text-[12px] md:text-[13px] font-medium tracking-[-0.02em] text-black/75 sm:justify-end">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-medium tracking-[-0.02em] text-black/75 sm:justify-end sm:gap-4 sm:text-[12px] md:text-[13px]">
               <a
                 href={PROFILE_DATA.socials.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1 hover:text-[#d92626] transition-colors"
+                className="group inline-flex items-center gap-1 transition-colors hover:text-[#d92626]"
               >
                 <span>GitHub</span>
                 <ArrowIcon direction="up-right" />
@@ -176,7 +178,7 @@ export default function HandbillFooter() {
                 href={PROFILE_DATA.socials.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1 hover:text-[#d92626] transition-colors"
+                className="group inline-flex items-center gap-1 transition-colors hover:text-[#d92626]"
               >
                 <span>LinkedIn</span>
                 <ArrowIcon direction="up-right" />
@@ -185,16 +187,18 @@ export default function HandbillFooter() {
                 href={PROFILE_DATA.socials.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1 hover:text-[#d92626] transition-colors"
+                className="group inline-flex items-center gap-1 transition-colors hover:text-[#d92626]"
               >
-                <span>Instagram · ruthwik.merugu</span>
+                <span>
+                  Instagram<span className="hidden sm:inline"> · ruthwik.merugu</span>
+                </span>
                 <ArrowIcon direction="up-right" />
               </a>
               <a
                 href={PROFILE_DATA.socials.twitter}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1 hover:text-[#d92626] transition-colors"
+                className="group inline-flex items-center gap-1 transition-colors hover:text-[#d92626]"
               >
                 <span>X</span>
                 <ArrowIcon direction="up-right" />
@@ -203,7 +207,7 @@ export default function HandbillFooter() {
           </div>
 
           {/* Right: Capabilities Flyer List */}
-          <ul className="ft-line m-0 list-none p-0 text-[12px] font-bold uppercase leading-[1.5] text-black sm:text-[13px] lg:text-[14px]">
+          <ul className="ft-line m-0 list-none p-0 text-[10px] font-bold uppercase leading-[1.45] text-black sm:text-[13px] lg:text-[14px]">
             {SERVICES.map((s) => (
               <li key={s}>{s}</li>
             ))}
@@ -211,26 +215,29 @@ export default function HandbillFooter() {
           </ul>
 
           {/* Left Bottom: Wordmark */}
-          <p className="ft-line m-0 self-end text-[13px] lowercase text-black/70 sm:text-right sm:pr-6">
+          <p className="ft-line m-0 self-end text-[11px] lowercase text-black/70 sm:pr-6 sm:text-right sm:text-[13px]">
             oneprime studio
           </p>
 
-          {/* Right Bottom: RSVP Availability & Click-to-Copy Email */}
-          <div className="ft-line space-y-1.5 text-[12px] font-bold leading-[1.5] text-black sm:text-[13px] lg:text-[14px]">
+          {/* Right Bottom: Availability & Click-to-Copy Email */}
+          <div className="ft-line space-y-1 text-[10px] font-bold leading-[1.45] text-black sm:space-y-1.5 sm:text-[13px] lg:text-[14px]">
             <p className="m-0">
-              Now booking {BOOKING} <span className="mx-1 font-normal text-black/45">·</span> Remote, worldwide{" "}
-              <span className="mx-1 font-normal text-black/45">·</span>{" "}
+              Now booking {BOOKING}
+              <span className="mx-1 font-normal text-black/45">·</span>
+              <span className="hidden sm:inline">
+                Remote, worldwide <span className="mx-1 font-normal text-black/45">·</span>
+              </span>
               <span className="tabular-nums">{time ? `${time} IST` : "\u00A0"}</span>
             </p>
-            <p className="m-0 flex flex-wrap items-center gap-2">
+            <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span className="font-normal text-black/65">Project RSVP:</span>
               <button
                 type="button"
                 onClick={handleCopyEmail}
                 className={`cursor-pointer border-b pb-0.5 font-bold transition-colors focus-visible:outline-none ${
                   copied
-                    ? "text-[#d92626] border-[#d92626]"
-                    : "text-black border-black hover:text-[#d92626] hover:border-[#d92626]"
+                    ? "border-[#d92626] text-[#d92626]"
+                    : "border-black text-black hover:border-[#d92626] hover:text-[#d92626]"
                 }`}
               >
                 {copied ? "copied ✓" : EMAIL}
@@ -238,7 +245,7 @@ export default function HandbillFooter() {
               <a
                 href={`mailto:${EMAIL}?subject=Project%20RSVP`}
                 aria-label="Send email directly"
-                className="group inline-flex items-center text-black/65 hover:text-[#d92626] transition-colors"
+                className="group inline-flex items-center text-black/65 transition-colors hover:text-[#d92626]"
               >
                 <ArrowIcon direction="up-right" />
               </a>
@@ -247,9 +254,11 @@ export default function HandbillFooter() {
         </div>
 
         {/* Fine Print & Legal Footer Line */}
-        <p className="ft-line mx-auto mb-0 mt-16 max-w-[70ch] text-center text-[10px] italic leading-[1.35] text-black/55 sm:mt-24">
-          This is an invitation to start a project with OnePrime Studio. Its information may be casually regarded, or it may be used to burn down a template.
-          <br />
+        <p className="ft-line mx-auto mb-0 mt-[2.5svh] max-w-[70ch] text-center text-[8px] italic leading-[1.3] text-black/55 sm:mt-[3svh] sm:text-[10px]">
+          <span className="hidden sm:inline">
+            This is an invitation to start a project with OnePrime Studio. Its information may be casually regarded, or it may be used to burn down a template.
+            <br />
+          </span>
           © 2027 M. Nagaruthwik · OnePrime Studio · Hyderabad, Telangana
         </p>
       </div>

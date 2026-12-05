@@ -5,7 +5,8 @@ import Image from "next/image";
 import { gsap, useGSAP, ScrollTrigger, MASK_EASE } from "@/lib/gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { GRID_CONTAINER, GRID_TRACKS } from "@/lib/grid";
-import Text from "./Text";
+import Text from "./GatedText";
+
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, CustomEase);

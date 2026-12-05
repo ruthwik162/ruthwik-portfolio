@@ -9,6 +9,19 @@ import ServiceDrawer from "./ServiceDrawer";
 
 const useIso = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
+function Dots({ count = 2 }: { count?: 1 | 2 }) {
+  return (
+    <span aria-hidden="true" className="inline-flex items-center gap-[0.1em] align-middle">
+      {Array.from({ length: count }).map((_, i) => (
+        <span key={i} className="inline-block w-[1rem] h-[1rem] rounded-full bg-current shrink-0" />
+      ))}
+    </span>
+  );
+}
+
+const line = "flex items-center gap-[0.28em] whitespace-nowrap";
+
+
 export default function CapabilitiesSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -53,6 +66,8 @@ export default function CapabilitiesSection() {
     });
   }, []);
 
+
+
   const activeService: CapabilityDetail | null =
     CAPABILITY_SERVICES[selectedIdx] ?? null;
 
@@ -62,8 +77,21 @@ export default function CapabilitiesSection() {
       id="services"
       className="relative z-20 min-h-[50svh] flex items-center justify-center overflow-hidden bg-transparent py-16 md:py-24 font-vanga text-black"
     >
+
       <div className={GRID_CONTAINER}>
+
         <div className={`${GRID_TRACKS} items-start`}>
+          <div className="col-start-3 col-span-4 md:col-start-6 mb-[5vw] uppercase tracking-[-0.095rem] lg:tracking-[-0.12rem] font-semibold md:col-span-4">
+
+            <div className={`approach-line lg:text-[36px] text-[28px] leading-[0.95] md:leading-[0.80] ${line}`}>
+              <Dots count={2} />
+              <span>Services</span>
+            </div>
+            <div className={`approach-line lg:text-[36px] text-[28px] leading-[0.80] ${line}`}>
+              <span>i provide</span>
+              <Dots count={2} />
+            </div>
+          </div>
           {/* Left right-aligned editorial statement (Cols 3-6 desktop, Cols 1-4 mobile) */}
           <p className="cap-line col-start-1 col-span-4 md:col-start-3 md:col-span-4 text-right text-[10px] md:text-[16px] font-medium leading-[1.06] tracking-[-0.03em] text-black">
             From creative websites and stores to custom ERPs, I ship complex ideas as simple, meaningful experiences with minimal risk, early live previews, and dependable engineering built for long-term growth.
@@ -83,9 +111,8 @@ export default function CapabilitiesSection() {
                 <li
                   key={service.id}
                   onMouseEnter={() => setHoveredIdx(idx)}
-                  className={`cap-line transition-opacity duration-[600ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${
-                    isDimmed ? "opacity-25" : "opacity-100"
-                  }`}
+                  className={`cap-line transition-opacity duration-[600ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${isDimmed ? "opacity-25" : "opacity-100"
+                    }`}
                 >
                   <button
                     type="button"
@@ -97,27 +124,24 @@ export default function CapabilitiesSection() {
                     {/* Animated active dot gliding in with PRIME easeInOut */}
                     <span
                       aria-hidden="true"
-                      className={`inline-block h-[0.62em] rounded-full bg-[#d92626] shrink-0 transition-all duration-[550ms] ease-[cubic-bezier(0.87,0,0.13,1)] ${
-                        isHovered
-                          ? "w-[0.62em] mr-2 scale-100 opacity-100"
-                          : "w-0 mr-0 scale-0 opacity-0"
-                      }`}
+                      className={`inline-block h-[0.62em] rounded-full bg-[#d92626] shrink-0 transition-all duration-[550ms] ease-[cubic-bezier(0.87,0,0.13,1)] ${isHovered
+                        ? "w-[0.62em] mr-2 scale-100 opacity-100"
+                        : "w-0 mr-0 scale-0 opacity-0"
+                        }`}
                     />
 
                     {/* Masked split roll-over text swap using PRIME cubic-bezier(0.87,0,0.13,1) */}
                     <span className="relative block overflow-hidden whitespace-nowrap leading-[1.12]">
                       <span
-                        className={`block transition-transform duration-[550ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${
-                          isHovered ? "-translate-y-full" : "translate-y-0"
-                        }`}
+                        className={`block transition-transform duration-[550ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${isHovered ? "-translate-y-full" : "translate-y-0"
+                          }`}
                       >
                         {service.title}
                       </span>
                       <span
                         aria-hidden="true"
-                        className={`absolute inset-x-0 top-full block text-[#d92626] transition-transform duration-[550ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${
-                          isHovered ? "-translate-y-full" : "translate-y-0"
-                        }`}
+                        className={`absolute inset-x-0 top-full block text-[#d92626] transition-transform duration-[550ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${isHovered ? "-translate-y-full" : "translate-y-0"
+                          }`}
                       >
                         {service.title}
                       </span>
@@ -126,11 +150,10 @@ export default function CapabilitiesSection() {
                     {/* Subtle drawer indicator cue on hover */}
                     <span
                       aria-hidden="true"
-                      className={`ml-2 inline-flex items-center gap-1 text-[10px] md:text-[14px] font-light text-black/50 transition-all duration-[550ms] ease-[cubic-bezier(0.87,0,0.13,1)] ${
-                        isHovered
-                          ? "opacity-100 translate-x-0"
-                          : "opacity-0 -translate-x-2 pointer-events-none"
-                      }`}
+                      className={`ml-2 inline-flex items-center gap-1 text-[10px] md:text-[14px] font-light text-black/50 transition-all duration-[550ms] ease-[cubic-bezier(0.87,0,0.13,1)] ${isHovered
+                        ? "opacity-100 translate-x-0"
+                        : "opacity-0 -translate-x-2 pointer-events-none"
+                        }`}
                     >
                       <span className="tabular-nums">{service.number}</span>
                       <ArrowIcon direction="up-right" />

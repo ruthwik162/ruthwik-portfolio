@@ -49,10 +49,14 @@ export default function ApproachSection() {
     >
       <div className="relative flex flex-col gap-[1.3em] uppercase select-red-500 text-[11px] sm:text-[13px] lg:text-[14px] font-semibold leading-[1.06] tracking-[-0.01em]">
         {/* Cluster 1 — headline statement */}
-        <div className="">
-          <div className={`approach-line lg:text-[36px] leading-[0.80] ${line}`}>OWNING YOUR WORK</div>
-          <div className={`approach-line lg:text-[36px] leading-[0.80] ${line}`}>
-            <span>IS NOT BRAGGING</span>
+        <div className="col-start-3 col-span-4 md:col-start-6 mb-[5vw] uppercase tracking-[-0.095rem] lg:tracking-[-0.12rem] font-semibold md:col-span-4">
+
+          <div className={`approach-line lg:text-[36px] text-[28px] leading-[0.95] md:leading-[0.80] ${line}`}>
+            <Dots count={2} />
+            <span>Owing your work</span>
+          </div>
+          <div className={`approach-line lg:text-[36px] text-[28px] leading-[0.80] ${line}`}>
+            <span>is not braging</span>
             <Dots count={2} />
           </div>
         </div>
@@ -72,7 +76,7 @@ export default function ApproachSection() {
             <Dots count={1} />
           </div>
           <div className={`approach-line text-[22px] leading-[0.85] ${line}`}>
-            
+
             <span>SYSTEMATIC</span>
           </div>
           <div className={`approach-line text-[22px] leading-[0.85] ${line}`}>

@@ -71,6 +71,11 @@ const COMMISSIONS: ShaderCommission[] = [
   },
 ];
 
+
+
+
+const line = "flex items-center gap-[0.28em] whitespace-nowrap";
+
 /* ---------- Shared Three.js Scroll-Warp + Parallax Shaders ---------- */
 const CARD_VERT = /* glsl */ `
   uniform float uVelocity;
@@ -154,7 +159,7 @@ const CARD_FRAG = /* glsl */ `
 
 function Dots({ count = 2 }: { count?: 1 | 2 }) {
   return (
-    <span aria-hidden="true" className="inline-flex items-center gap-[0.18em] align-middle">
+    <span aria-hidden="true" className="inline-flex items-center gap-[0.1em] align-middle">
       {Array.from({ length: count }).map((_, i) => (
         <span
           key={i}
@@ -182,6 +187,12 @@ export default function ProjectsSection() {
   useEffect(() => {
     hoveredRef.current = hoveredIdx;
   }, [hoveredIdx]);
+
+  /* Mirrors the scroll-active card so the WebGL tick can read it without re-subscribing (used on touch devices) */
+  const scrollActiveRef = useRef(0);
+  useEffect(() => {
+    scrollActiveRef.current = scrollActiveIdx;
+  }, [scrollActiveIdx]);
 
   /* ---------- Entrance Reveals + Scroll-Driven Center Spy ---------- */
   useEffect(() => {
@@ -244,6 +255,9 @@ export default function ProjectsSection() {
     let isNearViewport = true;
     let cleanupFn: (() => void) | null = null;
 
+    // Touch devices have no hover, so the scroll-centred card takes the hover role
+    const isTouch = window.matchMedia("(hover: none)").matches;
+
     const io = new IntersectionObserver(
       (entries) => {
         isNearViewport = Boolean(entries[0]?.isIntersecting);
@@ -261,7 +275,7 @@ export default function ProjectsSection() {
         renderer = new THREE.WebGLRenderer({
           canvas,
           alpha: true,
-          antialias: true,
+          antialias: !isTouch,
           powerPreference: "high-performance",
         });
       } catch {
@@ -339,7 +353,7 @@ export default function ProjectsSection() {
         const w = canvas.clientWidth || window.innerWidth;
         const h = canvas.clientHeight || window.innerHeight;
         if (!w || !h) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2);
         renderer.setPixelRatio(dpr);
         renderer.setSize(w, h, false);
         camera.left = -w / 2;
@@ -370,6 +384,8 @@ export default function ProjectsSection() {
         const ch = cr.height || window.innerHeight;
         const cw = cr.width || window.innerWidth;
         const hIdx = hoveredRef.current;
+        // On touch: fall back to the scroll-centred card when nothing is hovered/focused
+        const focusIdx = hIdx ?? (isTouch ? scrollActiveRef.current : null);
 
         cards.forEach((card, idx) => {
           const slot = slotRefs.current[idx];
@@ -382,8 +398,8 @@ export default function ProjectsSection() {
           card.mesh.visible = inView;
           if (!inView) return;
 
-          const wantHover = hIdx === idx ? 1 : 0;
-          const wantDim = hIdx !== null && hIdx !== idx ? 1 : 0;
+          const wantHover = focusIdx === idx ? 1 : 0;
+          const wantDim = focusIdx !== null && focusIdx !== idx ? 1 : 0;
           card.hoverVal += (wantHover - card.hoverVal) * 0.12;
           card.dimVal += (wantDim - card.dimVal) * 0.12;
 
@@ -476,31 +492,42 @@ export default function ProjectsSection() {
     <section
       ref={sectionRef}
       id="work"
-      className="relative z-20 bg-transparent py-20 md:py-28 border-t border-black/10 font-vanga text-black overflow-x-clip [&[data-gl=ready]_.proj-fallback-img]:md:opacity-0 [&[data-gl=ready]_.proj-slot-bg]:md:bg-none [&[data-gl=ready]_.proj-slot-bg]:md:bg-transparent"
+      className="relative z-20 bg-transparent py-20 md:py-28 border-t border-black/10 font-vanga text-black overflow-x-clip [&[data-gl=ready]_.proj-fallback-img]:opacity-0 [&[data-gl=ready]_.proj-slot-bg]:bg-none [&[data-gl=ready]_.proj-slot-bg]:bg-transparent"
     >
-      {/* Shared Pinned Viewport Three.js WebGL Overlay Canvas */}
+      {/* Shared Pinned Viewport Three.js WebGL Overlay Canvas (now enabled on mobile too) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 hidden md:block"
+        className="pointer-events-none absolute inset-0 z-10"
       >
-        <canvas ref={canvasRef} className="sticky top-0 block w-full h-[100vh]" />
+        <canvas ref={canvasRef} className="sticky top-0 block w-full h-[100lvh]" />
       </div>
 
       <div id="projects" className={`${GRID_CONTAINER} relative`}>
         <div className={`${GRID_TRACKS} gap-y-12 items-start`}>
+          <div className="col-start-3 col-span-4 md:col-start-6 mb-[5vw] uppercase tracking-[-0.095rem] lg:tracking-[-0.12rem] font-semibold md:col-span-4">
+
+            <div className={`approach-line lg:text-[36px] text-[28px] leading-[0.95] md:leading-[0.80] ${line}`}>
+              <Dots count={2} />
+              <span>Projects</span>
+            </div>
+            <div className={`approach-line lg:text-[36px] text-[28px] leading-[0.80] ${line}`}>
+              <span>i Delivered</span>
+              <Dots count={2} />
+            </div>
+          </div>
           {/* RIGHT PINNED CONTENT COLUMN (Sticky on md+, top-aligned on mobile) */}
           <div className="relative z-20 order-1 md:order-2 col-span-8 md:col-start-8 md:col-span-5 xl:col-start-8 xl:col-span-4 md:sticky md:top-24 flex flex-col gap-9 md:gap-11">
             {/* Micro Coordinates Telemetry Bar */}
-            <div className="proj-anim flex items-center justify-between border-b border-black/10 pb-2.5 text-[9px] sm:text-[10px] uppercase tracking-[0.02em] text-black/45 tabular-nums">
-              <span>SCENE 02 · ARCHIVES</span>
+            <div className="proj-anim flex items-center justify-between  pb-2.5 text-[9px] sm:text-[10px] uppercase tracking-[0.02em] text-black/45 tabular-nums">
+              <span>sites are like assets</span>
               <span>WEBGL SHADER REEL</span>
               <span>17.38° N 78.48° E</span>
             </div>
 
             {/* 1. Staggered Approach Opening Lockup */}
             <div className="flex flex-col gap-[1.15em] uppercase text-[11px] sm:text-[13px] md:text-[14px] font-semibold leading-[1.06] tracking-[-0.01em] text-black">
-              <div className="proj-anim ml-[1.8em]">
-                <div>SELECTED ARCHIVES</div>
+              <div className="proj-anim  text-[11px] sm:text-[13px] md:text-[24px] ">
+                <div>SELECTED Works</div>
                 <div className="flex items-center gap-[0.28em]">
                   <span className="tabular-nums">01 TO 04</span>
                   <Dots count={2} />
@@ -509,7 +536,7 @@ export default function ProjectsSection() {
 
               <div className="proj-anim ml-[5.2em] text-black/60 font-normal">
                 <div>CRAFTED TO SHIP LIVE</div>
-                <div>HYDERABAD · ONEPRIME</div>
+                <div>HYDERABAD · ONEPRIME Studio</div>
                 <div className="text-black font-semibold">2025 TO 2026</div>
               </div>
 
@@ -526,7 +553,7 @@ export default function ProjectsSection() {
             <ul
               aria-label="Selected commissions"
               onMouseLeave={() => setHoveredIdx(null)}
-              className="m-0 list-none p-0 text-left text-[12px] md:text-[14px] font-semibold uppercase leading-[1.18] tracking-[-0.03em] text-black space-y-1"
+              className="m-0 list-none p-0 text-left text-[12px] md:text-[14px] font-semibold uppercase leading-[0.95] tracking-[-0.03em] text-black space-y-1"
             >
               {COMMISSIONS.map((item, idx) => {
                 const isActive = activeIdx === idx;
@@ -536,39 +563,35 @@ export default function ProjectsSection() {
                   <li
                     key={item.id}
                     onMouseEnter={() => setHoveredIdx(idx)}
-                    className={`proj-anim transition-opacity duration-[550ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${
-                      isDimmed ? "opacity-40" : "opacity-100"
-                    }`}
+                    className={`proj-anim transition-opacity duration-[550ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${isDimmed ? "opacity-40" : "opacity-100"
+                      }`}
                   >
                     <button
                       type="button"
                       onClick={() => handleOpenProject(idx)}
                       onFocus={() => setHoveredIdx(idx)}
                       onBlur={() => setHoveredIdx(null)}
-                      className="group relative inline-flex items-center text-left uppercase cursor-pointer focus-visible:outline-none py-[2px]"
+                      className="group relative inline-flex items-center text-left uppercase cursor-pointer focus-visible:outline-none py-[1px]"
                     >
                       <span
                         aria-hidden="true"
-                        className={`inline-block h-[0.62em] rounded-full bg-[#d92626] shrink-0 transition-all duration-[500ms] ease-[cubic-bezier(0.87,0,0.13,1)] ${
-                          isActive
-                            ? "w-[0.62em] mr-2 scale-100 opacity-100"
-                            : "w-0 mr-0 scale-0 opacity-0"
-                        }`}
+                        className={`inline-block h-[0.62em] rounded-full bg-[#d92626] shrink-0 transition-all duration-[500ms] ease-[cubic-bezier(0.87,0,0.13,1)] ${isActive
+                          ? "w-[0.62em] mr-2 scale-100 opacity-100"
+                          : "w-0 mr-0 scale-0 opacity-0"
+                          }`}
                       />
 
-                      <span className="relative block overflow-hidden whitespace-nowrap leading-[1.15]">
+                      <span className="relative block overflow-hidden whitespace-nowrap leading-[1.01]">
                         <span
-                          className={`block transition-transform duration-[500ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${
-                            isActive ? "-translate-y-full" : "translate-y-0"
-                          }`}
+                          className={`block transition-transform duration-[500ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${isActive ? "-translate-y-full" : "translate-y-0"
+                            }`}
                         >
                           {item.title}
                         </span>
                         <span
                           aria-hidden="true"
-                          className={`absolute inset-x-0 top-full block text-[#d92626] transition-transform duration-[500ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${
-                            isActive ? "-translate-y-full" : "translate-y-0"
-                          }`}
+                          className={`absolute inset-x-0 top-full block text-[#d92626] transition-transform duration-[500ms] ease-[cubic-bezier(0.87,0,0.13,1)] motion-reduce:transition-none ${isActive ? "-translate-y-full" : "translate-y-0"
+                            }`}
                         >
                           {item.title}
                         </span>
@@ -576,11 +599,10 @@ export default function ProjectsSection() {
 
                       <span
                         aria-hidden="true"
-                        className={`ml-2.5 inline-flex items-center gap-1 text-[11px] md:text-[13px] font-light transition-all duration-[500ms] ease-[cubic-bezier(0.87,0,0.13,1)] ${
-                          isActive
-                            ? "opacity-100 translate-x-0 text-[#d92626]"
-                            : "opacity-0 -translate-x-2 pointer-events-none text-black/50"
-                        }`}
+                        className={`ml-2.5 inline-flex items-center gap-1 text-[11px] md:text-[13px] font-light transition-all duration-[500ms] ease-[cubic-bezier(0.87,0,0.13,1)] ${isActive
+                          ? "opacity-100 translate-x-0 text-[#d92626]"
+                          : "opacity-0 -translate-x-2 pointer-events-none text-black/50"
+                          }`}
                       >
                         <span className="tabular-nums">{item.number}</span>
                         <ArrowIcon direction="up-right" />
@@ -592,7 +614,7 @@ export default function ProjectsSection() {
             </ul>
 
             {/* 3. Dynamic Commission Readout + Micro Metadata Spec */}
-            <div className="proj-anim max-w-[36ch] space-y-1.5 border-t border-black/15 pt-3.5">
+            <div className="proj-anim max-w-[36ch] space-y-1.5 border-t md:block hidden border-black/15 pt-3.5">
               <div className="flex items-center justify-between gap-2 text-[10px] md:text-[11px] uppercase tracking-[-0.01em] font-semibold tabular-nums">
                 <span className="text-[#d92626]">
                   {activeCommission.number} · {vangaSafe(activeCommission.category)} ·{" "}
@@ -648,14 +670,25 @@ export default function ProjectsSection() {
                     pointerRefs.current[idx].tx = 0;
                     pointerRefs.current[idx].ty = 0;
                   }}
+                  onTouchMove={(e) => {
+                    const slotEl = slotRefs.current[idx];
+                    const t = e.touches[0];
+                    if (!slotEl || !t) return;
+                    const r = slotEl.getBoundingClientRect();
+                    pointerRefs.current[idx].tx = ((t.clientX - r.left) / r.width - 0.5) * 2;
+                    pointerRefs.current[idx].ty = -((t.clientY - r.top) / r.height - 0.5) * 2;
+                  }}
+                  onTouchEnd={() => {
+                    pointerRefs.current[idx].tx = 0;
+                    pointerRefs.current[idx].ty = 0;
+                  }}
                   onFocus={() => setHoveredIdx(idx)}
                   onBlur={() => setHoveredIdx(null)}
                   onClick={() => handleOpenProject(idx)}
-                  className={`proj-anim group w-full flex items-end gap-4 sm:gap-5 md:gap-6 cursor-pointer focus-visible:outline-none ${
-                    isRightName
-                      ? "flex-row text-left"
-                      : "flex-row-reverse text-right"
-                  }`}
+                  className={`proj-anim group w-full flex items-end gap-4 sm:gap-5 md:gap-6 cursor-pointer focus-visible:outline-none ${isRightName
+                    ? "flex-row text-left"
+                    : "flex-row-reverse text-right"
+                    }`}
                 >
                   {/* Borderless 4:5 Three.js Shader Card Slot */}
                   <div className="shrink-0 w-[160px] sm:w-[205px] md:w-[215px] lg:w-[248px]">
@@ -663,57 +696,50 @@ export default function ProjectsSection() {
                       ref={(el) => {
                         slotRefs.current[idx] = el;
                       }}
-                      className={`proj-slot-bg relative w-full aspect-[4/5] overflow-hidden ${
-                        plate.isCutout
-                          ? "bg-[radial-gradient(circle_at_50%_58%,#ffffff_0%,#d4dde2_100%)]"
-                          : "bg-[#f3f3f3]"
-                      }`}
+                      className={`proj-slot-bg relative w-full aspect-[4/5] overflow-hidden ${plate.isCutout
+                        ? "bg-[radial-gradient(circle_at_50%_58%,#ffffff_0%,#d4dde2_100%)]"
+                        : "bg-[#f3f3f3]"
+                        }`}
                     >
                       <Image
                         src={plate.image}
                         alt={plate.projectData.title}
                         fill
                         sizes="(min-width: 1024px) 248px, (min-width: 768px) 215px, 195px"
-                        className={`proj-fallback-img ${
-                          plate.isCutout
-                            ? "object-contain object-center p-2.5"
-                            : "object-cover object-center"
-                        } transition-transform duration-[600ms] ease-[cubic-bezier(0.87,0,0.13,1)] group-hover:scale-[1.03]`}
+                        className={`proj-fallback-img ${plate.isCutout
+                          ? "object-contain object-center p-2.5"
+                          : "object-cover object-center"
+                          } transition-transform duration-[600ms] ease-[cubic-bezier(0.87,0,0.13,1)] group-hover:scale-[1.03]`}
                       />
                     </div>
                   </div>
 
                   {/* Side Editorial Name + Tight Bottom Micro Texts */}
                   <div
-                    className={`relative z-20 flex-1 min-w-0 flex flex-col justify-end pb-0.5 ${
-                      isRightName ? "items-start" : "items-end"
-                    }`}
+                    className={`relative z-20 flex-1 min-w-0 flex flex-col justify-end pb-0.5 ${isRightName ? "items-start" : "items-end"
+                      }`}
                   >
                     <div className="flex flex-col gap-[2px] w-full">
                       <div
-                        className={`flex items-center text-[11px] sm:text-[13px] md:text-[14px] font-semibold uppercase leading-[1.04] tracking-[-0.03em] ${
-                          isRightName ? "justify-start" : "justify-end"
-                        }`}
+                        className={`flex items-center text-[11px] sm:text-[13px] md:text-[14px] font-semibold uppercase leading-[1.04] tracking-[-0.03em] ${isRightName ? "justify-start" : "justify-end"
+                          }`}
                       >
                         <span
                           aria-hidden="true"
-                          className={`inline-block h-[0.62em] rounded-full bg-[#d92626] shrink-0 transition-all duration-[500ms] ease-[cubic-bezier(0.87,0,0.13,1)] ${
-                            isActive
-                              ? "w-[0.62em] mr-1.5 scale-100 opacity-100"
-                              : "w-0 mr-0 scale-0 opacity-0"
-                          }`}
+                          className={`inline-block h-[0.62em] rounded-full bg-[#d92626] shrink-0 transition-all duration-[500ms] ease-[cubic-bezier(0.87,0,0.13,1)] ${isActive
+                            ? "w-[0.62em] mr-1.5 scale-100 opacity-100"
+                            : "w-0 mr-0 scale-0 opacity-0"
+                            }`}
                         />
                         <span
-                          className={`transition-colors duration-300 ${
-                            isHovered || isActive ? "text-[#d92626]" : "text-black"
-                          }`}
+                          className={`transition-colors duration-300 ${isHovered || isActive ? "text-[#d92626]" : "text-black"
+                            }`}
                         >
                           {plate.shortTitle}
                         </span>
                         <span
-                          className={`ml-1.5 inline-flex items-center gap-0.5 text-[10px] md:text-[12px] font-light tabular-nums transition-colors duration-300 ${
-                            isActive ? "text-[#d92626]" : "text-black/45"
-                          }`}
+                          className={`ml-1.5 inline-flex items-center gap-0.5 text-[10px] md:text-[12px] font-light tabular-nums transition-colors duration-300 ${isActive ? "text-[#d92626]" : "text-black/45"
+                            }`}
                         >
                           <span>{plate.number}</span>
                           <ArrowIcon direction="up-right" />
