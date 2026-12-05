@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -13,21 +12,3 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-=======
-const nextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-      },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-    ],
-  },
-};
-
-export default nextConfig;
->>>>>>> cef3ef6b7ec38e05c987a622da5f971e4e6dc161

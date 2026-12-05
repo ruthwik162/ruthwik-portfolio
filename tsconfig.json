@@ -6,10 +6,7 @@
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
-<<<<<<< HEAD
     "allowImportingTsExtensions": true,
-=======
->>>>>>> cef3ef6b7ec38e05c987a622da5f971e4e6dc161
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -23,11 +20,7 @@
       }
     ],
     "paths": {
-<<<<<<< HEAD
       "@/*": ["./src/*"]
-=======
-      "@/*": ["./*"]
->>>>>>> cef3ef6b7ec38e05c987a622da5f971e4e6dc161
     }
   },
   "include": [
@@ -38,9 +31,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-<<<<<<< HEAD
   "exclude": ["node_modules", "src/_legacy"]
-=======
-  "exclude": ["node_modules"]
->>>>>>> cef3ef6b7ec38e05c987a622da5f971e4e6dc161
 }
